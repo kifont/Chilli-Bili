@@ -28,7 +28,7 @@ export function Menu() {
               type="button"
               aria-pressed={category === c.id}
               onClick={() => setCategory(c.id)}
-              className={`shrink-0 border-b-8 pt-3 pb-2.5 text-lg font-semibold -outline-offset-3 md:text-xl ${category === c.id ? "border-brand" : "border-transparent"}`}
+              className={`shrink-0 border-b-8 pt-3 pb-2.5 text-lg font-semibold -outline-offset-3 md:text-xl ${category === c.id ? "border-brand" : "border-transparent hover:border-peach"}`}
             >
               {c.label}
             </button>

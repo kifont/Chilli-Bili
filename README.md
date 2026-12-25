@@ -1,43 +1,43 @@
 # Chilli bili
 
-Сайт заказа пиццы для пиццерии Chilli bili (Белая Церковь, ул. Курсовая, 38А).
-Сейчас это демо: меню, корзина и оформление работают, но заказы ещё никуда не отправляются, а оплата имитируется.
+Pizza ordering website for the Chilli bili pizzeria (38A Kursova St, Bila Tserkva, Ukraine).
+This is a demo for now: the menu, cart and checkout work, but orders are not sent anywhere yet and online payment is simulated.
 
-## Запуск
+## Getting started
 
-Нужен Node.js 22 или новее.
+Requires Node.js 22 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Сайт откроется на http://localhost:3000.
+The site opens at http://localhost:3000.
 
-## Команды
+## Commands
 
-| Команда | Что делает |
+| Command | What it does |
 |---|---|
-| `npm run dev` | локальный запуск |
-| `npm run build` | сборка для продакшена |
-| `npm test` | тесты цен, скидки, доставки и телефона |
-| `npm run test:e2e` | проходит весь заказ в браузере (нужен Google Chrome) |
-| `npm run lint` | проверка кода |
-| `npm run typecheck` | проверка типов |
+| `npm run dev` | runs the site locally |
+| `npm run build` | production build |
+| `npm test` | unit tests for prices, discount, delivery and phone numbers |
+| `npm run test:e2e` | goes through whole orders in a real browser (needs Google Chrome) |
+| `npm run lint` | code checks |
+| `npm run typecheck` | type checks |
 
-Те же проверки запускает GitHub Actions на каждый push и pull request: `.github/workflows/ci.yml`.
+GitHub Actions runs the same checks on every push and pull request: `.github/workflows/ci.yml`.
 
-## Где что менять
+## Where to change things
 
-| Что | Файл |
+| What | File |
 |---|---|
-| Блюда, добавки, основа конструктора, цены, фото, «закончилось» (`soldOut`) | `lib/menu.ts` |
-| Стоимость доставки и скидка понедельника | `lib/pricing.ts` |
-| Телефон, адрес, часы работы | `lib/place.ts` |
-| Картинки | `public/menu/` |
+| Dishes, toppings, builder base, prices, photos, sold-out flag (`soldOut`) | `lib/menu.ts` |
+| Delivery cost and Monday discount | `lib/pricing.ts` |
+| Phone, address, opening hours | `lib/place.ts` |
+| Images | `public/menu/` |
 
-## Секреты
+## Secrets
 
-Скопируй `.env.example` в `.env.local` и впиши значения туда. `.env.local` не попадает в git.
+Copy `.env.example` to `.env.local` and put the values there. `.env.local` is not committed to git.
 
-План работ и принятые решения: [docs/PLAN.md](docs/PLAN.md).
+Roadmap and decisions (in Russian): [docs/PLAN.md](docs/PLAN.md).

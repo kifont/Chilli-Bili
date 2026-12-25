@@ -35,7 +35,7 @@ function Body({ product, initialVariant, onClose }: { product: Product; initialV
 
   return (
     <Drawer.Content className="relative flex max-h-[92dvh] flex-col md:max-h-[88dvh]">
-      <Drawer.Close aria-label="Закрити" className="press absolute top-4 right-4 z-10 grid size-12 place-items-center rounded-full bg-white">
+      <Drawer.Close aria-label="Закрити" className="press turn-icon absolute top-4 right-4 z-10 grid size-12 place-items-center rounded-full bg-white">
         <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
           <path d="M4 4l12 12M16 4L4 16" />
         </svg>
