@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart, useQuote } from "@/lib/cart";
 import { MENU } from "@/lib/menu";
-import { cartKey } from "@/lib/pricing";
+import { cartKey, lineDetails } from "@/lib/pricing";
 import { ModeToggle } from "./ModeToggle";
 import { Stepper } from "./Stepper";
 import { Totals } from "./Totals";
@@ -45,12 +45,10 @@ export function CartDrawer() {
                           <Image src={l.product.photos[0]} alt="" width={68} height={68} className="size-17 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="leading-tight font-semibold">{l.product.name}</p>
-                            <p className="text-cocoa tabular-nums">
-                              {l.variant.label && `${l.variant.label}, `}
-                              <span className="whitespace-nowrap">{l.total} грн</span>
-                            </p>
+                            <p className="text-[15px] leading-snug text-cocoa">{lineDetails(l)}</p>
+                            <p className="font-medium tabular-nums">{l.total} грн</p>
                           </div>
-                          <Stepper itemKey={l.key} qty={l.qty} name={l.product.name} />
+                          <Stepper itemKey={l.key} qty={l.qty} name={[l.product.name, lineDetails(l)].filter(Boolean).join(", ")} />
                         </li>
                       ))}
                     </ul>

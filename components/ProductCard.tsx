@@ -6,7 +6,9 @@ import type { Product, Variant } from "@/lib/menu";
 import { cartKey } from "@/lib/pricing";
 import { Stepper } from "./Stepper";
 
-export function ProductCard({ product, variant }: { product: Product; variant: Variant }) {
+type Props = { product: Product; variant: Variant; onOpen: () => void };
+
+export function ProductCard({ product, variant, onOpen }: Props) {
   const key = cartKey(product.id, variant.id);
   const qty = useCart((s) => s.items[key] ?? 0);
   const add = useCart((s) => s.add);
@@ -14,7 +16,7 @@ export function ProductCard({ product, variant }: { product: Product; variant: V
   const { soldOut } = product;
 
   return (
-    <article className={`group flex flex-col gap-2 rounded-4xl px-6 pb-6 ${soldOut ? "bg-stone-200" : "bg-peach"}`}>
+    <article className={`group relative flex flex-col gap-2 rounded-4xl px-6 pb-6 ${soldOut ? "bg-stone-200" : "bg-peach"}`}>
       <div className="relative mx-auto -mt-[72px] mb-1.5 size-[260px]">
         <Image
           src={main}
@@ -38,9 +40,14 @@ export function ProductCard({ product, variant }: { product: Product; variant: V
           </span>
         )}
       </div>
-      <h3 className="display text-[27px] leading-tight tracking-normal">{product.name}</h3>
+      <h3 className="display text-[27px] leading-tight tracking-normal">
+        {/* Псевдоелемент розтягує кнопку на всю картку разом із фото: одна зупинка Tab, велика ціль для пальця. */}
+        <button type="button" aria-haspopup="dialog" onClick={onOpen} className="text-left before:absolute before:inset-x-0 before:-top-18 before:bottom-0 before:content-['']">
+          {product.name}
+        </button>
+      </h3>
       <p className="min-h-[50px] text-cocoa">{product.desc}</p>
-      <div className="mt-auto flex items-center justify-between gap-3">
+      <div className="mt-auto flex items-center justify-between gap-3 *:last:relative">
         <span className="text-[25px] font-bold tabular-nums">{variant.price} грн</span>
         {soldOut ? (
           <button type="button" disabled className="min-h-13 rounded-full border-2 border-stone-500 px-6 font-semibold text-stone-700">

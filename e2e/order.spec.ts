@@ -34,7 +34,7 @@ test("замовлення з доставкою, від меню до підт�
 });
 
 test("самовивіз з демо-оплатою онлайн", async ({ page }) => {
-  await page.getByRole("button", { name: "20 см" }).click();
+  await page.getByRole("group", { name: "Розмір піци" }).getByRole("button", { name: "20 см" }).click();
   await page.getByRole("button", { name: "Додати: Маргарита" }).click();
   await page.goto("/checkout");
   await page.getByRole("button", { name: "Самовивіз" }).click();
@@ -49,7 +49,70 @@ test("самовивіз з демо-оплатою онлайн", async ({ page
 test("піцу, що закінчилась, додати не можна", async ({ page }) => {
   const card = page.getByRole("article").filter({ hasText: "Мисливська" });
   await expect(card.getByText("Закінчилась")).toBeVisible();
-  await expect(card.getByRole("button")).toBeDisabled();
+  await expect(card.getByRole("button", { name: "Немає сьогодні" })).toBeDisabled();
+
+  await card.getByRole("button", { name: "Мисливська" }).click();
+  const sheet = page.getByRole("dialog", { name: "Мисливська" });
+  await expect(sheet.getByRole("button", { name: "Немає сьогодні" })).toBeDisabled();
+  await expect(sheet.getByRole("group")).toHaveCount(0);
+});
+
+test("піца з добавками з картки страви, від фото до підтвердження", async ({ page }) => {
+  const card = page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Пепероні" }) });
+  // Натискаємо саме на фото, вище за назву.
+  await card.click({ position: { x: 150, y: 30 } });
+
+  const sheet = page.getByRole("dialog", { name: "Пепероні" });
+  await expect(sheet.getByText("Багато пепероні, моцарела, базилік")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Додати за 175 грн" })).toBeVisible();
+  await sheet.getByRole("button", { name: "20 см" }).click();
+  await sheet.getByRole("button", { name: "Кукурудза" }).click();
+  await sheet.getByRole("button", { name: "Моцарела" }).click();
+  await sheet.getByRole("button", { name: "Курка" }).click();
+  await sheet.getByRole("button", { name: "Курка" }).click(); // передумали
+  await sheet.getByRole("button", { name: "Додати за 145 грн" }).click(); // 105 + 15 + 25
+  await expect(sheet).toBeHidden();
+
+  // Та сама піца без добавок лягає в кошик окремим рядком.
+  await card.getByRole("button", { name: "Додати: Пепероні" }).click();
+  await page.goto("/checkout");
+  await expect(page.getByText("Пепероні, 20 см + моцарела, кукурудза × 1")).toBeVisible();
+  await expect(page.getByText("Пепероні, 30 см × 1")).toBeVisible();
+  await page.getByRole("button", { name: "Самовивіз" }).click();
+  await expect(page.getByTestId("total")).toHaveText("320 грн"); // 145 + 175
+  await page.getByLabel("Телефон").fill("0971234567");
+  await page.getByRole("button", { name: "Замовити" }).click();
+  await expect(page.getByText("До сплати: 320 грн")).toBeVisible();
+});
+
+test("конструктор: ціна одразу, у понеділок знижка на всю піцу", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-28T12:00:00Z"));
+  await page.reload();
+  const builder = page.getByRole("region", { name: "Збери свою" });
+  await expect(builder.getByRole("button", { name: "Додати за 180 грн" })).toBeVisible(); // 120 + моцарела 25 + пепероні 35
+  await builder.getByRole("button", { name: "Пепероні" }).click();
+  await builder.getByRole("button", { name: "Печериці" }).click();
+  await expect(builder.getByRole("button", { name: "Додати за 165 грн" })).toBeVisible();
+  await builder.getByRole("button", { name: "20 см" }).click();
+  await builder.getByRole("button", { name: "Додати за 120 грн" }).click(); // 75 + 25 + 20
+  await expect(builder.getByText("Така вже в кошику: 1")).toBeVisible();
+
+  await page.getByRole("button", { name: /^Кошик/ }).last().click();
+  const cart = page.getByRole("dialog", { name: "Кошик" });
+  await expect(cart.getByText("20 см + моцарела, печериці")).toBeVisible();
+  await cart.getByRole("button", { name: /^Більше: Своя піца/ }).click();
+  await cart.getByRole("button", { name: "Самовивіз" }).click();
+  await expect(cart.getByTestId("total")).toHaveText("216 грн"); // 240 − 10%
+});
+
+test("кошик, збережений до появи добавок, працює, а невідомі позиції не ламають сайт", async ({ page }) => {
+  await page.evaluate(() => {
+    const items = { "pepperoni:30": 1, "fries:one": 2, "pepperoni:30:gone": 1, "gone:30": 3 };
+    localStorage.setItem("chilli-bili-cart", JSON.stringify({ state: { items, mode: "pickup", km: 3 }, version: 0 }));
+  });
+  await page.goto("/checkout");
+  await expect(page.getByTestId("total")).toHaveText("305 грн"); // 175 + 65 × 2
+  await expect(page.getByRole("listitem")).toHaveCount(2);
 });
 
 test("кошик переживає перезавантаження, сторінка не ширша за екран", async ({ page }) => {
