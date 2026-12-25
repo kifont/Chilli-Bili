@@ -96,7 +96,7 @@
 }
 
 @utility food-pattern {
-  background: url("/pattern.svg") 0 0 / 340px 310px;
+  background: url("../public/pattern.svg") 0 0 / 340px 310px;
   opacity: 0.13;
 }
 

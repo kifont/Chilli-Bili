@@ -3,13 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
-import { CUSTOM_PIZZA } from "@/lib/menu";
+import { CUSTOM_PIZZA, toppingGroups } from "@/lib/menu";
 import { cartKey, unitPrice } from "@/lib/pricing";
 import { SizeToggle, ToppingChips } from "./PizzaOptions";
 
 export function Builder() {
   const [size, setSize] = useState("30");
-  const [toppings, setToppings] = useState(["cheese", "pepperoni"]);
+  const [toppings, setToppings] = useState(["tomato-sauce", "cheese", "pepperoni"]);
   const key = cartKey(CUSTOM_PIZZA.id, size, toppings);
   const inCart = useCart((s) => s.items[key] ?? 0);
   const add = useCart((s) => s.add);
@@ -24,12 +24,12 @@ export function Builder() {
             Береш основу, кидаєш зверху що душа просить. Ціна рахується одразу.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <SizeToggle label="Розмір основи" sizes={CUSTOM_PIZZA.variants} value={size} onChange={setSize} dark />
+            <SizeToggle label="Основа" sizes={CUSTOM_PIZZA.variants} value={size} onChange={setSize} dark />
             <p>
               {CUSTOM_PIZZA.desc}, <span className="whitespace-nowrap tabular-nums">{unitPrice(cartKey(CUSTOM_PIZZA.id, size))} грн</span>
             </p>
           </div>
-          <ToppingChips selected={toppings} onChange={setToppings} dark />
+          <ToppingChips groups={toppingGroups(CUSTOM_PIZZA)} selected={toppings} onChange={setToppings} dark />
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <button type="button" onClick={() => add(key)} className="press min-h-16 rounded-full bg-brand px-9 text-xl font-bold text-ink tabular-nums outline-white">
               Додати за {unitPrice(key)} грн

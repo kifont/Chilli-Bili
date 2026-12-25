@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { useCart, useQuote } from "@/lib/cart";
-import { MENU } from "@/lib/menu";
-import { cartKey, lineDetails } from "@/lib/pricing";
+import { OFFERS } from "@/lib/menu";
+import { cartKey, lineDetails, lineTitle } from "@/lib/pricing";
 import { ModeToggle } from "./ModeToggle";
 import { Stepper } from "./Stepper";
 import { Totals } from "./Totals";
@@ -49,7 +49,7 @@ export function CartDrawer() {
                             <p className="text-[15px] leading-snug text-cocoa">{lineDetails(l)}</p>
                             <p className="font-medium tabular-nums">{l.total} грн</p>
                           </div>
-                          <Stepper itemKey={l.key} qty={l.qty} name={[l.product.name, lineDetails(l)].filter(Boolean).join(", ")} />
+                          <Stepper itemKey={l.key} qty={l.qty} name={lineTitle(l)} />
                         </li>
                       ))}
                     </ul>
@@ -72,10 +72,8 @@ export function CartDrawer() {
   );
 }
 
-const OFFERS = [...MENU.filter((p) => p.category === "side"), ...MENU.filter((p) => p.category === "hot")].filter((p) => !p.soldOut);
-
 /**
- * Стрічка дозамовлення: спершу фрі та соуси, потім бургери й шаурма.
+ * Стрічка дозамовлення: страви з OFFERS у lib/menu.ts.
  * Додане лишається на місці з «−» і «+». Притиснута донизу (mt-auto), тож новий рядок кошика спершу займає вільне місце.
  */
 function Upsell() {
@@ -98,13 +96,13 @@ function Upsell() {
     <section ref={ref} aria-labelledby="upsell" onClickCapture={keepInPlace} className="mt-auto pt-6">
       <h3 id="upsell" className="display text-xl">Ще щось до піци?</h3>
       <ul data-base-ui-swipe-ignore className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-6 sm:scroll-px-6 sm:px-6">
-        {OFFERS.map((p) => {
+        {OFFERS.filter((p) => !p.soldOut).map((p) => {
           const key = cartKey(p.id, p.variants[0].id);
           const qty = items[key] ?? 0;
           return (
             <li key={p.id} className="flex w-40 shrink-0 snap-start flex-col rounded-3xl bg-peach p-3">
               <Image src={p.photos[0]} alt="" width={84} height={84} className="mx-auto size-21" />
-              <p className="mt-1 text-[15px] leading-tight font-semibold">{p.name}</p>
+              <p className="mt-1 text-[15px] leading-tight font-semibold">{[p.name, p.variants[0].label].filter(Boolean).join(", ")}</p>
               <p className="mt-auto pt-1 pb-2 font-bold tabular-nums">{p.variants[0].price} грн</p>
               {qty > 0 ? (
                 <Stepper itemKey={key} qty={qty} name={p.name} className="w-full" />

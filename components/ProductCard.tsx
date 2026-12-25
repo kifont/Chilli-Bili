@@ -48,7 +48,10 @@ export function ProductCard({ product, variant, onOpen }: Props) {
       </h3>
       <p className="min-h-[50px] text-cocoa">{product.desc}</p>
       <div className="mt-auto flex items-center justify-between gap-3 *:last:relative">
-        <span className="text-[25px] font-bold tabular-nums">{variant.price} грн</span>
+        <span className="text-[25px] leading-tight font-bold tabular-nums">
+          {variant.price} грн
+          {variant.label && <span className="block text-base font-medium text-cocoa">{variant.label}</span>}
+        </span>
         {soldOut ? (
           <button type="button" disabled className="min-h-13 rounded-full border-2 border-stone-500 px-6 font-semibold text-stone-700">
             Немає сьогодні

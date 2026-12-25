@@ -7,9 +7,6 @@ export const PLACE = {
   closes: "20:30",
 };
 
-/** Поки true, сайт чесно каже, що замовлення ще не надходять у піцерію. */
-export const DEMO = true;
-
 // Europe/Kiev, а не Europe/Kyiv: стара назва працює і в старих браузерах.
 const kyiv = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Kiev",

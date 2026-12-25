@@ -25,6 +25,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Статическая сборка для GitHub Pages: ломается отдельно от обычной.
+      - run: npm run build:pages
 
   e2e:
     runs-on: ubuntu-latest

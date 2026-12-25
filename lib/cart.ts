@@ -12,6 +12,7 @@ type CartState = {
   open: boolean;
   add: (key: string) => void;
   remove: (key: string) => void;
+  drop: (keys: string[]) => void;
   clear: () => void;
   setMode: (mode: Mode) => void;
   setKm: (km: number) => void;
@@ -33,6 +34,7 @@ export const useCart = create<CartState>()(
           else delete items[key];
           return { items };
         }),
+      drop: (keys) => set((s) => ({ items: Object.fromEntries(Object.entries(s.items).filter(([key]) => !keys.includes(key))) })),
       clear: () => set({ items: {} }),
       setMode: (mode) => set({ mode }),
       setKm: (km) => set({ km }),
