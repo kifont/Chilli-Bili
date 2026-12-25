@@ -105,6 +105,39 @@ test("конструктор: ціна одразу, у понеділок зн�
   await expect(cart.getByTestId("total")).toHaveText("216 грн"); // 240 − 10%
 });
 
+test("стрічка дозамовлення: додане лишається на місці з кнопками − і +", async ({ page }) => {
+  await page.getByRole("button", { name: "Додати: Пепероні" }).click();
+  await page.getByRole("button", { name: /^(Кошик|1 шт)/ }).last().click();
+  const cart = page.getByRole("dialog", { name: "Кошик" });
+  const strip = cart.getByRole("region", { name: "Ще щось до піци?" });
+  const cards = strip.getByRole("listitem");
+  const before = await cards.count();
+  await strip.scrollIntoViewIfNeeded();
+
+  // Чекаємо, поки шторка доїде, інакше координати ще змінюються.
+  const x = async () => (await strip.boundingBox())!.x;
+  await expect.poll(async () => { const a = await x(); await page.waitForTimeout(60); return a === (await x()); }).toBe(true);
+
+  for (const name of ["Картопля фрі", "Соус чілі", "Соус барбекю"]) {
+    const card = cards.filter({ hasText: name });
+    await card.scrollIntoViewIfNeeded();
+    const top = (await strip.boundingBox())!.y;
+    await card.getByRole("button", { name: `Додати: ${name}` }).click();
+    await expect(card.getByRole("button", { name: `Менше: ${name}` })).toBeVisible();
+    await expect.poll(async () => Math.abs((await strip.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
+  }
+  await expect(cards).toHaveCount(before);
+
+  const sauce = cards.filter({ hasText: "Соус чілі" });
+  await sauce.getByRole("button", { name: "Більше: Соус чілі" }).click();
+  await cart.getByRole("button", { name: "Самовивіз" }).click();
+  await expect(cart.getByTestId("total")).toHaveText("300 грн"); // 175 + 65 + 20 × 2 + 20
+  await sauce.getByRole("button", { name: "Менше: Соус чілі" }).click();
+  await sauce.getByRole("button", { name: "Менше: Соус чілі" }).click();
+  await expect(sauce.getByRole("button", { name: "Додати: Соус чілі" })).toBeVisible();
+  await expect(cart.getByTestId("total")).toHaveText("260 грн");
+});
+
 test("кошик, збережений до появи добавок, працює, а невідомі позиції не ламають сайт", async ({ page }) => {
   await page.evaluate(() => {
     const items = { "pepperoni:30": 1, "fries:one": 2, "pepperoni:30:gone": 1, "gone:30": 3 };
