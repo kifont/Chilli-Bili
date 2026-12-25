@@ -1,4 +1,4 @@
-import { TOPPINGS, type Variant } from "@/lib/menu";
+import type { ToppingGroup, Variant } from "@/lib/menu";
 
 type SizeToggleProps = {
   label: string;
@@ -28,27 +28,34 @@ export function SizeToggle({ label, sizes, value, onChange, dark = false }: Size
   );
 }
 
-type ToppingChipsProps = { selected: string[]; onChange: (ids: string[]) => void; dark?: boolean };
+type ToppingChipsProps = { groups: ToppingGroup[]; selected: string[]; onChange: (ids: string[]) => void; dark?: boolean };
 
-export function ToppingChips({ selected, onChange, dark = false }: ToppingChipsProps) {
+export function ToppingChips({ groups, selected, onChange, dark = false }: ToppingChipsProps) {
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((t) => t !== id) : [...selected, id]);
   return (
-    <div role="group" aria-label="Добавки" className="flex flex-wrap gap-2.5">
-      {TOPPINGS.map((t) => {
-        const on = selected.includes(t.id);
-        const colors = dark ? (on ? "border-sun" : "border-[#8a8178]") : on ? "border-ink" : "border-ink/35";
-        return (
-          <button
-            key={t.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => toggle(t.id)}
-            className={`press min-h-12 rounded-full border-2 px-5 font-medium tabular-nums ${colors} ${on ? "bg-sun text-ink" : ""} ${dark ? "outline-white" : ""}`}
-          >
-            {t.name} +{t.price}
-          </button>
-        );
-      })}
+    <div className="flex flex-col gap-5">
+      {groups.map((group) => (
+        <div key={group.label} role="group" aria-label={group.label}>
+          <p aria-hidden className={`mb-2 font-medium ${dark ? "text-[#e9dfd3]" : "text-cocoa"}`}>{group.label}</p>
+          <div className="flex flex-wrap gap-2.5">
+            {group.items.map((t) => {
+              const on = selected.includes(t.id);
+              const colors = dark ? (on ? "border-sun" : "border-[#8a8178]") : on ? "border-ink" : "border-ink/35";
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(t.id)}
+                  className={`press min-h-12 rounded-full border-2 px-5 font-medium tabular-nums ${colors} ${on ? "bg-sun text-ink" : ""} ${dark ? "outline-white" : ""}`}
+                >
+                  {t.name} +{t.price}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

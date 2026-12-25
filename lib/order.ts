@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DELIVERY, type Quote } from "./pricing";
 
 export const PAYMENTS = {
   delivery: [
@@ -20,13 +21,17 @@ export function normalizePhone(raw: string) {
   return /^0\d{9}$/.test(local) ? `+38${local}` : null;
 }
 
+/** Скільки знаків можна ввести. */
+export const LIMITS = { name: 60, phone: 30, address: 200, comment: 500 };
+const text = (max: number) => z.string().max(max, `Задовго, вистачить ${max} знаків`);
+
 export const orderSchema = z
   .object({
     mode: z.enum(["delivery", "pickup"]),
-    name: z.string(),
-    phone: z.string(),
-    address: z.string(),
-    comment: z.string(),
+    name: text(LIMITS.name),
+    phone: text(LIMITS.phone),
+    address: text(LIMITS.address),
+    comment: text(LIMITS.comment),
     payment: z.enum(["cash", "card", "online"]),
   })
   .superRefine((o, ctx) => {
@@ -35,3 +40,31 @@ export const orderSchema = z
   });
 
 export type OrderForm = z.infer<typeof orderSchema>;
+
+/** Більше за це сайт не приймає: таке замовлення краще обговорити телефоном. */
+export const MAX_LINES = 20;
+export const MAX_COUNT = 50;
+
+/** Те, що браузер надсилає на /api/order. */
+export const requestSchema = z.object({
+  /** Випадковий номер спроби. Повторне натискання надсилає той самий, тому друге замовлення не з'являється. */
+  id: z.string().regex(/^[0-9a-f]{32}$/),
+  items: z.record(z.string().max(400), z.int().min(1)).refine((items) => Object.keys(items).length > 0),
+  km: z.int().min(1).max(DELIVERY.maxKm),
+  /** Сума, яку бачив клієнт. Сервер рахує свою і лише порівнює. */
+  total: z.int().min(0),
+  form: orderSchema,
+});
+
+export type OrderRequest = z.infer<typeof requestSchema>;
+
+/** Рахунок сервера без зайвого: суми й ціна кожного рядка за ключем. */
+export type ServerQuote = Pick<Quote, "subtotal" | "discount" | "delivery" | "total"> & { lines: Record<string, number> };
+
+export type OrderResult =
+  | { status: "sent"; total: number }
+  /** Ключів Telegram немає: усе перевірили, але нікуди не надіслали. */
+  | { status: "demo"; total: number }
+  /** Щось закінчилось або сума інша. Нічого не надіслали, клієнт має подивитись і підтвердити. */
+  | { status: "changed"; gone: string[]; quote: ServerQuote }
+  | { status: "invalid" | "too_big" | "busy" | "failed" };

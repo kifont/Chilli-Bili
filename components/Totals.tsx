@@ -1,9 +1,12 @@
 "use client";
 
 import { useCart, useQuote } from "@/lib/cart";
+import type { ServerQuote } from "@/lib/order";
 
-export function Totals() {
-  const { subtotal, discount, delivery, total } = useQuote();
+/** Рахунок сервера, якщо він є, важливіший за порахований у браузері. */
+export function Totals({ server }: { server?: ServerQuote | null }) {
+  const local = useQuote();
+  const { subtotal, discount, delivery, total } = server ?? local;
   const mode = useCart((s) => s.mode);
   const km = useCart((s) => s.km);
   return (

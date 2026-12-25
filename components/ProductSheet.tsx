@@ -4,7 +4,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
-import type { Product } from "@/lib/menu";
+import { toppingGroups, type Product } from "@/lib/menu";
 import { cartKey, unitPrice } from "@/lib/pricing";
 import { SizeToggle, ToppingChips } from "./PizzaOptions";
 
@@ -31,6 +31,7 @@ function Body({ product, initialVariant, onClose }: { product: Product; initialV
   const [variant, setVariant] = useState(initialVariant);
   const [toppings, setToppings] = useState<string[]>([]);
   const { soldOut } = product;
+  const groups = toppingGroups(product);
   const key = cartKey(product.id, variant, toppings);
 
   return (
@@ -62,10 +63,10 @@ function Body({ product, initialVariant, onClose }: { product: Product; initialV
           {!soldOut && product.variants.length > 1 && (
             <SizeToggle label="Розмір" sizes={product.variants} value={variant} onChange={setVariant} />
           )}
-          {!soldOut && product.category === "pizza" && (
+          {!soldOut && groups.length > 0 && (
             <section className="flex flex-col gap-3">
               <h3 className="font-semibold">Кинути ще зверху?</h3>
-              <ToppingChips selected={toppings} onChange={setToppings} />
+              <ToppingChips groups={groups} selected={toppings} onChange={setToppings} />
             </section>
           )}
         </div>
