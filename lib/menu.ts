@@ -11,6 +11,7 @@ export type Product = {
   variants: Variant[];
   soldOut?: boolean;
 };
+export type Topping = { id: string; name: string; price: number };
 
 const pizza = (id: string, name: string, desc: string, p30: number, p20: number, soldOut = false): Product => ({
   id,
@@ -55,4 +56,24 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: "side", label: "Фрі та соуси" },
 ];
 
-export const byId = (id: string) => MENU.find((p) => p.id === id);
+// ДЕМО-ЦІНИ добавок і основи: вигадані, як і меню. Ціна добавки однакова для 30 і 20 см.
+export const TOPPINGS: Topping[] = [
+  { id: "cheese", name: "Моцарела", price: 25 },
+  { id: "pepperoni", name: "Пепероні", price: 35 },
+  { id: "chicken", name: "Курка", price: 35 },
+  { id: "mushrooms", name: "Печериці", price: 20 },
+  { id: "jalapeno", name: "Халапеньйо", price: 20 },
+  { id: "onion", name: "Цибуля", price: 10 },
+  { id: "corn", name: "Кукурудза", price: 15 },
+  { id: "olives", name: "Маслини", price: 20 },
+];
+
+/** Основа конструктора «Збери свою». У сітці меню її немає, але в кошику це звичайна піца. */
+export const CUSTOM_PIZZA: Product = {
+  ...pizza("custom", "Своя піца", "Тісто й томатний соус", 120, 75),
+  photos: ["/menu/margherita.svg"],
+};
+
+const PRODUCTS = [...MENU, CUSTOM_PIZZA];
+
+export const byId = (id: string) => PRODUCTS.find((p) => p.id === id);

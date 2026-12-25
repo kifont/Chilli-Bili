@@ -13,6 +13,7 @@ export function Header() {
       </Link>
       <nav className="hidden items-center gap-8 font-semibold md:flex">
         <a href="#menu" className="py-2.5 hover:underline">Меню</a>
+        <a href="#build" className="py-2.5 hover:underline">Конструктор</a>
         <a href="#contacts" className="py-2.5 hover:underline">Контакти</a>
         <a href={PLACE.tel} className="py-2.5 hover:underline">{PLACE.phone}</a>
         <OpenStatus />

@@ -23,12 +23,15 @@ npm run dev
 | `npm test` | тесты цен, скидки, доставки и телефона |
 | `npm run test:e2e` | проходит весь заказ в браузере (нужен Google Chrome) |
 | `npm run lint` | проверка кода |
+| `npm run typecheck` | проверка типов |
+
+Те же проверки запускает GitHub Actions на каждый push и pull request: `.github/workflows/ci.yml`.
 
 ## Где что менять
 
 | Что | Файл |
 |---|---|
-| Блюда, цены, фото, «закончилось» (`soldOut`) | `lib/menu.ts` |
+| Блюда, добавки, основа конструктора, цены, фото, «закончилось» (`soldOut`) | `lib/menu.ts` |
 | Стоимость доставки и скидка понедельника | `lib/pricing.ts` |
 | Телефон, адрес, часы работы | `lib/place.ts` |
 | Картинки | `public/menu/` |

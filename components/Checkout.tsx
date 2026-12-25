@@ -8,7 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useCart, useNow, useQuote } from "@/lib/cart";
 import { orderSchema, PAYMENTS, type OrderForm } from "@/lib/order";
 import { DEMO, isOpen, PLACE } from "@/lib/place";
-import { DELIVERY, type Mode } from "@/lib/pricing";
+import { DELIVERY, lineDetails, type Mode } from "@/lib/pricing";
 import { ModeToggle } from "./ModeToggle";
 import { Totals } from "./Totals";
 
@@ -133,8 +133,7 @@ function Form({ onSubmit }: { onSubmit: (order: Placed, online: boolean) => void
             <li key={l.key} className="flex items-center gap-3">
               <Image src={l.product.photos[0]} alt="" width={52} height={52} className="size-13" />
               <span className="min-w-0 flex-1 leading-tight font-medium">
-                {l.product.name}
-                {l.variant.label && `, ${l.variant.label}`} × {l.qty}
+                {[l.product.name, lineDetails(l)].filter(Boolean).join(", ")} × {l.qty}
               </span>
               <span className="shrink-0 font-semibold tabular-nums">{l.total} грн</span>
             </li>
